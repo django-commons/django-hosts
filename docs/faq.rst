@@ -40,8 +40,8 @@ How do I use subdomains in local development?
 
 Use ``localhost`` as the parent host. In browsers that resolve
 ``*.localhost`` to your machine, you can visit ``http://api.localhost:8000/``
-with the ``api`` host pattern from the overview without editing your hosts
-file. Set :attr:`~django.conf.settings.HOST_PORT` to the development
+with the ``api`` host pattern from the :doc:`overview <index>` without editing
+your hosts file. Set :attr:`~django.conf.settings.HOST_PORT` to the development
 server's port so that :func:`~django_hosts.resolvers.reverse` and
 ``{% host_url %}`` include it in generated URLs.
 
