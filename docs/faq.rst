@@ -35,26 +35,20 @@ depending on the host that should handle the call
     client.post(..., SERVER_NAME="api-server.something")
 
 
-How can I try two subdomains locally without editing my hosts file?
--------------------------------------------------------------------
+How do I use subdomains in local development?
+---------------------------------------------
 
-With the ``api`` and ``beta`` host patterns from the overview, use the
-following settings for local development:
+Use ``localhost`` as the parent host. In browsers that resolve
+``*.localhost`` to your machine, you can visit ``http://api.localhost:8000/``
+with the ``api`` host pattern from the overview without editing your hosts
+file. Set :attr:`~django.conf.settings.HOST_PORT` to the development
+server's port so that :func:`~django_hosts.resolvers.reverse` and
+``{% host_url %}`` include it in generated URLs.
 
 .. code-block:: python
 
-    PARENT_HOST = "example.test"
-    ALLOWED_HOSTS = ["api.example.test", "beta.example.test"]
+    PARENT_HOST = "localhost"
+    HOST_PORT = "8000"
 
-Start Django with ``python manage.py runserver 127.0.0.1:8000``. In a
-second terminal, request the same path on each host:
-
-.. code-block:: console
-
-    $ curl --resolve api.example.test:8000:127.0.0.1 http://api.example.test:8000/
-    $ curl --resolve beta.example.test:8000:127.0.0.1 http://beta.example.test:8000/
-
-Each request connects to the same local server, but curl keeps the hostname
-from the URL in the ``Host`` header. This lets django-hosts choose the
-corresponding URLconf. Use a path served by both URLconfs if they don't
-define a view at ``/``. The mapping applies only to that curl invocation.
+If you set ``ALLOWED_HOSTS`` explicitly, include ``".localhost"`` in your
+local settings to allow ``localhost`` and its subdomains.
