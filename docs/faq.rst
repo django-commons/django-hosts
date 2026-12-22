@@ -33,3 +33,22 @@ depending on the host that should handle the call
 .. code-block:: python
 
     client.post(..., SERVER_NAME="api-server.something")
+
+
+How do I use subdomains in local development?
+---------------------------------------------
+
+Use ``localhost`` as the parent host. In browsers that resolve
+``*.localhost`` to your machine, you can visit ``http://api.localhost:8000/``
+with the ``api`` host pattern from the :doc:`overview <index>` without editing
+your hosts file. Set :attr:`~django.conf.settings.HOST_PORT` to the development
+server's port so that :func:`~django_hosts.resolvers.reverse` and
+``{% host_url %}`` include it in generated URLs.
+
+.. code-block:: python
+
+    PARENT_HOST = "localhost"
+    HOST_PORT = "8000"
+
+If you set ``ALLOWED_HOSTS`` explicitly, include ``".localhost"`` in your
+local settings to allow ``localhost`` and its subdomains.
