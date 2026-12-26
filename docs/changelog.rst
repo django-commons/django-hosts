@@ -4,6 +4,10 @@ Changelog
 X.Y (unreleased)
 ----------------
 
+- Fix ``request.site.name`` returning the host pattern name instead of the
+  site name with ``host_site`` and ``cached_host_site``. Use
+  ``request.host.name`` if you need the pattern name.
+
 - Switched to trusted publisher release process with Django Commons.
 
 - Switch from Jazzband org to Django Commons.

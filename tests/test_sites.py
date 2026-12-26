@@ -44,6 +44,7 @@ class SitesTests(HostsTestCase):
         middleware = HostsRequestMiddleware(get_response_empty)
         middleware.process_request(request)
         self.assertEqual(request.urlconf, "tests.urls.simple")
+        self.assertEqual(request.site.name, self.site1.name)
         self.assertEqual(request.site.pk, self.site1.pk)
 
     @override_settings(ROOT_HOSTCONF="tests.hosts.simple", DEFAULT_HOST="www")
@@ -54,6 +55,7 @@ class SitesTests(HostsTestCase):
         middleware.process_request(request)
 
         def get_site():
+            self.assertEqual(request.site.name, self.site4.name)
             return request.site.domain
 
         # first checking if there is a db query

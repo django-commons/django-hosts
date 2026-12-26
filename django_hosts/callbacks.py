@@ -13,14 +13,14 @@ class LazySite(LazyObject):
         super().__init__()
         self.__dict__.update(
             {
-                "name": request.host.name,
+                "_host_name": request.host.name,
                 "args": args,
                 "kwargs": kwargs,
             }
         )
 
     def _setup(self):
-        host = reverse_host(self.name, args=self.args, kwargs=self.kwargs)
+        host = reverse_host(self._host_name, args=self.args, kwargs=self.kwargs)
         from django.contrib.sites.models import Site
 
         site = get_object_or_404(Site, domain__iexact=host)
@@ -30,7 +30,7 @@ class LazySite(LazyObject):
 class CachedLazySite(LazySite):
 
     def _setup(self):
-        host = reverse_host(self.name, args=self.args, kwargs=self.kwargs)
+        host = reverse_host(self._host_name, args=self.args, kwargs=self.kwargs)
         cache_key = "hosts:%s" % host
         from django.core.cache import cache
 
