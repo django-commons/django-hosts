@@ -150,6 +150,20 @@ Which will be rendered (with a :attr:`~django.conf.settings.PARENT_HOST` of
     <a href="//johndoe.users.example.com/">John's dashboard</a>
     <a href="//help.example.com/faq/">FAQ</a>
 
+Parameters after the host name are only used for the host pattern. If the URL
+pattern takes parameters as well, pass them before ``host``. For example, with
+a view named ``'user-post'`` at ``path("posts/<int:post_id>/", ...)``:
+
+.. code-block:: html+django
+
+    <a href="{% host_url 'user-post' post_id=42 host 'user-area' username='johndoe' %}">John's post</a>
+
+Which will be rendered as:
+
+.. code-block:: html+django
+
+    <a href="//johndoe.users.example.com/posts/42/">John's post</a>
+
 .. _scheme:
 
 Changing the scheme individually
