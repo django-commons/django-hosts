@@ -74,6 +74,19 @@ class MiddlewareTests(HostsTestCase):
         self.assertEqual(request.urlconf, "tests.urls.root")
 
     @override_settings(
+        ROOT_HOSTCONF="tests.hosts.blank_or_www_wildcard",
+        PARENT_HOST="example.com",
+        DEFAULT_HOST="blank_or_www",
+    )
+    def test_alternation_in_host_regex_does_not_match_other_subdomains(self):
+        middleware = HostsRequestMiddleware(get_response_empty)
+        host, kwargs = middleware.get_host("www.example.com")
+        self.assertEqual(host.name, "blank_or_www")
+        host, kwargs = middleware.get_host("manage.example.com")
+        self.assertEqual(host.name, "wildcard")
+        self.assertEqual(kwargs, {"subdomain": "manage"})
+
+    @override_settings(
         ALLOWED_HOSTS=["other.example.com"],
         ROOT_HOSTCONF="tests.hosts.simple",
         DEFAULT_HOST="www",

@@ -24,6 +24,10 @@ X.Y (unreleased)
 - Confirmed support for Django 6.0 and 6.1
   (no functional code changes were required).
 
+- Fixed host patterns containing an alternation (e.g. ``r"|www"``) matching
+  every request host; the pattern is now grouped before the ``PARENT_HOST``
+  suffix is appended (#77).
+
 7.0 (2025-04-24)
 ----------------
 

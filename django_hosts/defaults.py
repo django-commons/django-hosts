@@ -98,7 +98,11 @@ class host:
         self.regex = regex
         parent_host = getattr(settings, "PARENT_HOST", "").lstrip(".")
         suffix = r"\." + parent_host if parent_host else ""
-        self.compiled_regex = re.compile(rf"{regex}{suffix}(\.|:|$)")
+        # Group the pattern so that an alternation in it (e.g. r"|www")
+        # does not swallow the parent host and the trailing delimiter.
+        # Leading global inline flags such as (?i) have to stay outside.
+        flags = re.match(r"(?:\(\?[aiLmsux]+\))*", regex).group()
+        self.compiled_regex = re.compile(rf"{flags}(?:{regex[len(flags):]}){suffix}(\.|:|$)")
         self.urlconf = urlconf
         self.name = name
         self._scheme = scheme
