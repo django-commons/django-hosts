@@ -4,6 +4,10 @@ Changelog
 X.Y (unreleased)
 ----------------
 
+- Fix ``reverse(..., port=1337)`` (and ``host(..., port=1337)`` /
+  ``HOST_PORT`` as an int) raising ``TypeError``; integer ports are now
+  accepted by ``normalize_port``.
+
 - Fix ``request.site.name`` returning the host pattern name instead of the
   site name with ``host_site`` and ``cached_host_site``. Use
   ``request.host.name`` if you need the pattern name.

@@ -10,9 +10,6 @@ def normalize_scheme(scheme=None, default="//"):
 
 def normalize_port(port=None):
     if port is None:
-        port = ""
-    elif ":" in port:
-        port = ":%s" % port.strip(":")
-    elif port:
-        port = ":%s" % port
-    return port
+        return ""
+    port = str(port).strip(":")
+    return ":%s" % port if port else ""
