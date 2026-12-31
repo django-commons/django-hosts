@@ -97,7 +97,11 @@ class host:
         """
         self.regex = regex
         parent_host = getattr(settings, "PARENT_HOST", "").lstrip(".")
-        suffix = r"\." + parent_host if parent_host else ""
+        # A pattern that matches nothing (e.g. the empty side of r"|www")
+        # stands for the parent host itself, so the dot before the parent
+        # host is only needed after a non-empty subdomain (\A: still at the
+        # start of the host). This matches what reverse() builds for it.
+        suffix = r"(?:\A|\.)" + parent_host if parent_host else ""
         # Group the pattern so that an alternation in it (e.g. r"|www")
         # does not swallow the parent host and the trailing delimiter.
         # Leading global inline flags such as (?i) have to stay outside.
