@@ -15,4 +15,6 @@ class UtilsTest(HostsTestCase):
         self.assertEqual(normalize_port(":80:"), ":80")
         self.assertEqual(normalize_port("80"), ":80")
         self.assertEqual(normalize_port("80:"), ":80")
+        self.assertEqual(normalize_port(1337), ":1337")
+        self.assertEqual(normalize_port(""), "")
         self.assertEqual(normalize_port(), "")
