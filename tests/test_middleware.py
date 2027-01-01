@@ -74,6 +74,47 @@ class MiddlewareTests(HostsTestCase):
         self.assertEqual(request.urlconf, "tests.urls.root")
 
     @override_settings(
+        ROOT_HOSTCONF="tests.hosts.blank_or_www_wildcard",
+        PARENT_HOST="example.com",
+        DEFAULT_HOST="blank_or_www",
+    )
+    def test_alternation_in_host_regex_does_not_match_other_subdomains(self):
+        middleware = HostsRequestMiddleware(get_response_empty)
+        host, kwargs = middleware.get_host("www.example.com")
+        self.assertEqual(host.name, "blank_or_www")
+        host, kwargs = middleware.get_host("manage.example.com")
+        self.assertEqual(host.name, "wildcard")
+        self.assertEqual(kwargs, {"subdomain": "manage"})
+
+    @override_settings(
+        ROOT_HOSTCONF="tests.hosts.blank_or_www_wildcard",
+        PARENT_HOST="example.com",
+        DEFAULT_HOST="wildcard",
+    )
+    def test_blank_alternative_matches_the_parent_host(self):
+        middleware = HostsRequestMiddleware(get_response_empty)
+        host, kwargs = middleware.get_host("example.com")
+        self.assertEqual(host.name, "blank_or_www")
+        host, kwargs = middleware.get_host("example.com:8000")
+        self.assertEqual(host.name, "blank_or_www")
+        host, kwargs = middleware.get_host("foo.example.com")
+        self.assertEqual(host.name, "wildcard")
+        self.assertEqual(kwargs, {"subdomain": "foo"})
+
+    @override_settings(
+        ROOT_HOSTCONF="tests.hosts.www_or_api",
+        PARENT_HOST="example.com",
+        DEFAULT_HOST="other",
+    )
+    def test_alternation_in_host_regex_requires_the_parent_host(self):
+        middleware = HostsRequestMiddleware(get_response_empty)
+        host, kwargs = middleware.get_host("api.example.com")
+        self.assertEqual(host.name, "www_or_api")
+        for request_host in ("www.evil.com", "api.evil.com", "example.com"):
+            host, kwargs = middleware.get_host(request_host)
+            self.assertEqual(host.name, "other", request_host)
+
+    @override_settings(
         ALLOWED_HOSTS=["other.example.com"],
         ROOT_HOSTCONF="tests.hosts.simple",
         DEFAULT_HOST="www",

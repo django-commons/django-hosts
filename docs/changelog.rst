@@ -24,6 +24,17 @@ X.Y (unreleased)
 - Confirmed support for Django 6.0 and 6.1
   (no functional code changes were required).
 
+- Fixed host patterns containing an alternation (e.g. ``r"|www"``) matching
+  every request host; the pattern is now grouped before the ``PARENT_HOST``
+  suffix is appended, so ``r"www|api"`` no longer matches ``www.evil.com``
+  (#77).
+- An empty host pattern, or the empty side of one like ``r"|www"``, now
+  matches the bare ``PARENT_HOST`` (``example.com``), which is also what
+  ``reverse()`` builds for it. Before, it needed a leading dot
+  (``.example.com``). This applies to any pattern that can match an empty
+  string: for example ``r"(?P<user>\w*)"``, if listed first, now also
+  matches ``example.com`` with ``user=""``.
+
 7.0 (2025-04-24)
 ----------------
 
